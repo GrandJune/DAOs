@@ -26,17 +26,17 @@ def func(m=None, n=None, group_size=None, lr=None, turnover_rate=None, turnover_
     hierarchy = Hierarchy(m=m, n=n, reality=reality, lr=lr, group_size=group_size, p1=0.1, p2=0.9)
     for period in range(search_loop):
         # Turbulence
-        # if (period + 1) % 100 == 0:
-        #     reality.change(reality_change_rate=0.1)
-        #     # update the individual payoff
-        #     for team in hierarchy.teams:
-        #         for individual in team.individuals:
-        #             individual.payoff = reality.get_payoff(belief=individual.belief)
-        #     # update the manager payoff
-        #     for manager in hierarchy.superior.managers:
-        #         manager.payoff = reality.get_policy_payoff(policy=manager.policy)
-        #     # update the code payoff
-        #     hierarchy.superior.code_payoff = reality.get_policy_payoff(policy=hierarchy.superior.code)
+        if (period + 1) % 100 == 0:
+            reality.change(reality_change_rate=0.1)
+            # update the individual payoff
+            for team in hierarchy.teams:
+                for individual in team.individuals:
+                    individual.payoff = reality.get_payoff(belief=individual.belief)
+            # update the manager payoff
+            for manager in hierarchy.superior.managers:
+                manager.payoff = reality.get_policy_payoff(policy=manager.policy)
+            # update the code payoff
+            hierarchy.superior.code_payoff = reality.get_policy_payoff(policy=hierarchy.superior.code)
         # Turnover
         if turnover_rate != 0:
             if (period + 1) % 100 == 0:
@@ -74,7 +74,7 @@ if __name__ == '__main__':
     t0 = time.time()
     m = 90
     turnover_rate_list = [0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4]
-    turnover_mode = "high_performer"  # Select from TURNOVER_MODES.
+    turnover_mode = "random"  # Select from TURNOVER_MODES.
     # TURNOVER_MODES = ("random", "low_performer", "high_performer")
     group_size = 7
     n = 350

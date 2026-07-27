@@ -26,11 +26,11 @@ def func(m=None, n=None, group_size=None, lr=None, turnover_rate=None, turnover_
     dao = DAO(m=m, n=n, reality=reality, lr=lr, group_size=group_size)
     for period in range(search_loop):
         # Turbulence
-        # if (period + 1) % 100 == 0:
-        #     reality.change(reality_change_rate=0.1)
-        #     for team in dao.teams:
-        #         for individual in team.individuals:
-        #             individual.payoff = reality.get_payoff(belief=individual.belief)
+        if (period + 1) % 100 == 0:
+            reality.change(reality_change_rate=0.1)
+            for team in dao.teams:
+                for individual in team.individuals:
+                    individual.payoff = reality.get_payoff(belief=individual.belief)
         # Turnover
         if turnover_rate != 0:
             if (period + 1) % 100 == 0:
@@ -56,7 +56,7 @@ if __name__ == '__main__':
     t0 = time.time()
     m = 90
     turnover_rate_list = [0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4]
-    turnover_mode = "low_performer"  # Select from TURNOVER_MODES.
+    turnover_mode = "high_performer"  # Select from TURNOVER_MODES.
     # TURNOVER_MODES = ("random", "low_performer", "high_performer")
     group_size = 7
     n = 350

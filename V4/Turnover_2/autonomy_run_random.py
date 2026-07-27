@@ -26,11 +26,11 @@ def func(m=None, n=None, group_size=None, lr=None, turnover_rate=None, turnover_
     autonomy = Autonomy(m=m, n=n, reality=reality, group_size=group_size, lr=lr)
     for period in range(search_loop):
         # Turbulence
-        # if (period + 1) % 100 == 0:
-        #     reality.change(reality_change_rate=0.1)
-        #     for team in autonomy.teams:
-        #         for individual in team.individuals:
-        #             individual.payoff = reality.get_payoff(belief=individual.belief)
+        if (period + 1) % 100 == 0:
+            reality.change(reality_change_rate=0.1)
+            for team in autonomy.teams:
+                for individual in team.individuals:
+                    individual.payoff = reality.get_payoff(belief=individual.belief)
         # Turnover
         if turnover_rate != 0:
             if (period + 1) % 100 == 0:

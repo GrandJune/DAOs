@@ -15,8 +15,6 @@
       <sourceFolder url="file://$MODULE_DIR$/V4/DHA" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/V4/TTT" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/V4/Threshold" isTestSource="false" />
-      <sourceFolder url="file://$MODULE_DIR$/V4/Turnover" isTestSource="false" />
-      <sourceFolder url="file://$MODULE_DIR$/V4/Turnover" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/V4-2" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/V4-2/Aggregation" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/V4-2/Asymmetry" isTestSource="false" />
@@ -46,6 +44,8 @@
       <sourceFolder url="file://$MODULE_DIR$/V4/Supervision_p2" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/V4/Incentive_no_theta" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/V4/TypicalRun" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/V4/Turnover_2" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/V4/Turnover_2" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/V4/Turnover_2" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/Interactions" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/Interactions/DHA" isTestSource="false" />
