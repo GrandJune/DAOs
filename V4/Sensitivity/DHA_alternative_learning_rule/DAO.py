@@ -84,7 +84,7 @@ class DAO:
         # 1) Generate and 2) adjust the superior majority view and then 3) learn from it
         for team in self.teams:
             team.form_individual_majority_view()
-            team.adjust_majority_view_2_consensus(policy=self.consensus)
+            team.adjust_majority_view_2_consensus(policy=self.consensus, learning_rule="minimum_change")
             team.learn()
         performance_list = []
         for team in self.teams:
@@ -244,77 +244,163 @@ class DAO:
 
         return float(np.mean(antagonism_values))
 
-
 if __name__ == '__main__':
-    m = 60
-    n = 280
+    import pickle
+    import matplotlib.pyplot as plt
+
+    # ================================================================
+    # Parameters
+    # ================================================================
+    m = 90
+    n = 350
     search_loop = 300
+    repetition = 50
+
     lr = 0.3
     alpha = 3
     group_size = 7  # the smallest group size in Fang's model: 7
-    reality = Reality(m=m, version="Rushed", alpha=3)
-    dao = DAO(m=m, n=n, reality=reality, lr=lr, group_size=group_size, alpha=3)
-    # dao.teams[0].individuals[0].belief = reality.real_code.copy()
-    # dao.teams[0].individuals[0].payoff = reality.get_payoff(dao.teams[0].individuals[0].belief)
-    # print(dao.teams[0].individuals[0].belief)
-    # print(dao.teams[0].individuals[0].payoff)
-    for period in range(search_loop):
-        dao.incentive_search(threshold_ratio=0.5, incentive=50)
-        # print(period, dao.consensus, reality.real_policy, reality.real_code)
-        # print(dao.teams[0].individuals[0].belief, dao.teams[0].individuals[0].policy,
-        #       dao.teams[0].individuals[0].payoff)
-        print("--{0}--".format(period))
-    import matplotlib.pyplot as plt
+    threshold_ratio = 0.5
+
+    # ================================================================
+    # Containers for repeated simulations
+    # Each element stores one complete trajectory from one repetition.
+    # After 100 repetitions, each container has shape 100 x 300.
+    # ================================================================
+    performance_hyper = []
+    consensus_hyper = []
+    diversity_hyper = []
+    variance_hyper = []
+    cv_hyper = []
+    entropy_hyper = []
+    antagonism_hyper = []
+
+    # ================================================================
+    # Monte Carlo repetitions
+    # ================================================================
+    for rep in range(repetition):
+
+        # Generate a new reality and a new DAO for every repetition
+        reality = Reality(
+            m=m,
+            version="Rushed",
+            alpha=alpha
+        )
+
+        dao = DAO(
+            m=m,
+            n=n,
+            reality=reality,
+            lr=lr,
+            group_size=group_size,
+            alpha=alpha
+        )
+
+        # Run one DAO realization over time
+        for period in range(search_loop):
+            dao.search(
+                threshold_ratio=threshold_ratio,
+                token=False
+            )
+
+        # Store complete time trajectories for this repetition
+        performance_hyper.append(dao.performance_across_time)
+        consensus_hyper.append(dao.consensus_performance_across_time)
+        diversity_hyper.append(dao.diversity_across_time)
+        variance_hyper.append(dao.variance_across_time)
+        cv_hyper.append(dao.cv_across_time)
+        entropy_hyper.append(dao.entropy_across_time)
+        antagonism_hyper.append(dao.antagonism_across_time)
+
+        print("Replication {0}/{1} completed".format(rep + 1, repetition))
+
+    # ================================================================
+    # Convert repeated trajectories to NumPy arrays
+    # Shape: repetition x search_loop, e.g., 100 x 300
+    # ================================================================
+    performance_hyper = np.array(performance_hyper)
+    consensus_hyper = np.array(consensus_hyper)
+    diversity_hyper = np.array(diversity_hyper)
+    variance_hyper = np.array(variance_hyper)
+    cv_hyper = np.array(cv_hyper)
+    entropy_hyper = np.array(entropy_hyper)
+    antagonism_hyper = np.array(antagonism_hyper)
+
+    # ================================================================
+    # Average across repetitions at each iteration
+    # Each *_final variable is a list of length search_loop.
+    # ================================================================
+    performance_final = np.mean(performance_hyper, axis=0).tolist()
+    consensus_final = np.mean(consensus_hyper, axis=0).tolist()
+    diversity_final = np.mean(diversity_hyper, axis=0).tolist()
+    variance_final = np.mean(variance_hyper, axis=0).tolist()
+    cv_final = np.mean(cv_hyper, axis=0).tolist()
+    entropy_final = np.mean(entropy_hyper, axis=0).tolist()
+    antagonism_final = np.mean(antagonism_hyper, axis=0).tolist()
+
+    # ================================================================
+    # Save mean trajectories
+    # ================================================================
+    with open("dao_performance", "wb") as out_file:
+        pickle.dump(performance_final, out_file)
+
+    with open("dao_consensus_performance", "wb") as out_file:
+        pickle.dump(consensus_final, out_file)
+
+    with open("dao_diversity", "wb") as out_file:
+        pickle.dump(diversity_final, out_file)
+
+    with open("dao_variance", "wb") as out_file:
+        pickle.dump(variance_final, out_file)
+
+    print("Mean trajectories saved successfully.")
+
+    # ================================================================
+    # Figures based on mean trajectories across repetitions
+    # ================================================================
     x = range(search_loop)
 
-    plt.plot(x, dao.performance_across_time, "k-", label="Mean")
-    plt.plot(x, dao.consensus_performance_across_time, "r-", label="Consensus")
-    plt.title('Performance')
-    plt.xlabel('Iteration', fontweight='bold', fontsize=10)
-    plt.ylabel('Performance', fontweight='bold', fontsize=10)
-    plt.legend(frameon=False, ncol=3, fontsize=10)
-    # plt.savefig("DAO_performance.png", transparent=False, dpi=1200)
+    # Performance
+    plt.plot(x, performance_final, "k-", label="Mean Performance")
+    plt.plot(x, consensus_final, "r-", label="Consensus Performance")
+    plt.title("DAO Performance ({0} Repetitions)".format(repetition))
+    plt.xlabel("Iteration", fontweight="bold", fontsize=10)
+    plt.ylabel("Performance", fontweight="bold", fontsize=10)
+    plt.legend(frameon=False, ncol=2, fontsize=10)
+    plt.savefig(
+        "DAO_performance.png",
+        transparent=False,
+        dpi=1200,
+        bbox_inches="tight"
+    )
     plt.show()
-    plt.clf()
+    plt.close()
 
     # Diversity
-    plt.plot(x, dao.diversity_across_time, "k-", label="DAO")
-    plt.xlabel('Iteration', fontweight='bold', fontsize=10)
-    plt.ylabel('Diversity', fontweight='bold', fontsize=10)
-    plt.title('Diversity')
-    plt.legend(frameon=False, ncol=3, fontsize=10)
-    # plt.savefig("DAO_diversity.png", transparent=False, dpi=1200)
+    plt.plot(x, diversity_final, "k-", label="DAO")
+    plt.xlabel("Iteration", fontweight="bold", fontsize=10)
+    plt.ylabel("Diversity", fontweight="bold", fontsize=10)
+    plt.title("DAO Diversity ({0} Repetitions)".format(repetition))
+    plt.legend(frameon=False, fontsize=10)
+    plt.savefig(
+        "DAO_diversity.png",
+        transparent=False,
+        dpi=1200,
+        bbox_inches="tight"
+    )
     plt.show()
-    plt.clf()
+    plt.close()
 
     # Variance
-    plt.plot(x, dao.variance_across_time, "k-", label="DAO")
-    plt.xlabel('Iteration', fontweight='bold', fontsize=10)
-    plt.ylabel('Variance', fontweight='bold', fontsize=10)
-    plt.title('Variance')
-    plt.legend(frameon=False, ncol=3, fontsize=10)
-    # plt.savefig("DAO_variance.png", transparent=False, dpi=1200)
+    plt.plot(x, variance_final, "k-", label="DAO")
+    plt.xlabel("Iteration", fontweight="bold", fontsize=10)
+    plt.ylabel("Variance", fontweight="bold", fontsize=10)
+    plt.title("DAO Variance ({0} Repetitions)".format(repetition))
+    plt.legend(frameon=False, fontsize=10)
+    plt.savefig(
+        "DAO_variance.png",
+        transparent=False,
+        dpi=1200,
+        bbox_inches="tight"
+    )
     plt.show()
-    plt.clf()
-
-    # # Gini Index
-    # plt.plot(x, dao.gini_across_time, "k-", label="DAO")
-    # plt.xlabel('Iteration', fontweight='bold', fontsize=10)
-    # plt.ylabel('Gini Index', fontweight='bold', fontsize=10)
-    # plt.title('Gini Index')
-    # plt.legend(frameon=False, ncol=3, fontsize=10)
-    # # plt.savefig("DAO_gini.png", transparent=False, dpi=1200)
-    # plt.show()
-    # plt.clf()
-
-    # Reward number
-    # plt.plot(x, dao.reward_num_across_time, "k-", label="DAO")
-    # plt.xlabel('Iteration', fontweight='bold', fontsize=10)
-    # plt.ylabel('Reward Number', fontweight='bold', fontsize=10)
-    # plt.title('Reward Number')
-    # plt.legend(frameon=False, ncol=3, fontsize=10)
-    # # plt.savefig("DAO_gini.png", transparent=False, dpi=1200)
-    # plt.show()
-    # plt.clf()
-
-
+    plt.close()
